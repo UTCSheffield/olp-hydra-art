@@ -23,6 +23,40 @@
   </div>
 
   <script>
+
+    // Determine current season
+    function getSeason() {
+      const now = new Date();
+      const month = now.getMonth() + 1; // 1-12
+      const day = now.getDate();
+
+      // Christmas: December 15 onwards
+      if (month === 12 && day >= 15) {
+        return 'Christmas';
+      }
+      // Health: January, February, March
+      if (month >= 1 && month <= 3) {
+        return 'Health';
+      }
+      // Sport: April, May, June
+      if (month >= 4 && month <= 6) {
+        return 'Sport';
+      }
+      // Normal: rest of the year
+      return 'Normal';
+    }
+
+    // Season-based color palettes
+    function getSeasonPalette(season){
+      if (season == 'Christmas'){
+        return '#c41e3a,#165b33,#c0c0c0,#ffffff';
+      }
+      return '#ee7d00,#009bb4,#e0d3e6,#006F81';
+    };
+
+    const currentSeason = getSeason();
+    const seasonPalette = getSeasonPalette(currentSeason);
+
     // create a new hydra-synth instance
     var hydra = new Hydra({
       canvas: document.getElementById("hydra-canvas"),
@@ -99,7 +133,31 @@
       "https://upload.wikimedia.org/wikipedia/commons/f/f8/Alan_Turing_%281951%29.jpg",
       "https://static.independent.co.uk/s3fs-public/thumbnails/image/2020/03/01/12/katherine-johnson.jpg",
       "https://upload.wikimedia.org/wikipedia/commons/6/62/Katherine_Johnson_at_NASA%2C_in_1966.jpg",
-    ]
+    ];
+
+    if(currentSeason == "Christmas"){
+      aImages = [
+        "https://upload.wikimedia.org/wikipedia/commons/8/8e/%C3%81rvore_de_Natal_no_Centro_Cultural_Oscar_Niemeyer_em_2024.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/d/d3/XMas_Balls_-_Flickr_-_C.P.Storm.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/0/07/Villaggio_natalizio_39.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/9/91/Villaggio_natalizio_18.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/4/4a/V_Natal_no_Centro_Cultural_Oscar_Niemeyer_em_2024.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/1/1b/Santa_Claus_Eating_A_Cookie.png",
+        "https://upload.wikimedia.org/wikipedia/commons/d/df/Paper_Christmas_wreath.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/7/75/Las_Vegas_Aria_Christmas_Tree.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/7/73/Lit_torch_during_a_Christmas_outdoor_activity.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/b/be/Christmas_in_Almonte.jpg"
+      ];
+    };
+
+    if(currentSeason == "Health"){
+      aImages = [
+        "https://www.preschools.sa.gov.au/sites/default/files/styles/image_banner_ratio/public/health_and_wellbeing.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/d/dc/Mental_Health_Message.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/5/5b/Take_Your_Time_to_Heal.png",
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Star_of_life2.svg/960px-Star_of_life2.svg.png"
+      ];
+    };
 
     aImages.sort(() => Math.random() - 0.5);
 
@@ -125,8 +183,8 @@
           const before = text.slice(0, lastIndex);
           const after = text.slice(lastIndex);
           if (!before.endsWith('.colours(1)')) {
-            // Add setFunction(colors2glsl(...)) at the top
-            return 'setFunction(colors2glsl("#ee7d00,#009bb4,#e0d3e6,#006F81"))\n' + before + '.colours(1)' + after;
+            // Add setFunction(colors2glsl(...)) at the top using seasonal palette
+            return 'setFunction(colors2glsl("' + seasonPalette + '"))\n' + before + '.colours(1)' + after;
           }
         }
       }
@@ -148,7 +206,7 @@
           .then(text => {
             // Optionally modify the loaded script for both execution and display
             const modifiedText = maybeModifyScript(text);
-            document.getElementById("editor-container").textContent = '// Loaded: ' + chosen + '\n' + modifiedText;
+            document.getElementById("editor-container").textContent = '// Season: ' + currentSeason + '\n// Loaded: ' + chosen + '\n' + modifiedText;
             // Execute the modified code
             try {
               eval(modifiedText);
@@ -157,7 +215,7 @@
             }
           })
           .catch(() => {
-            document.getElementById("editor-container").textContent = '// Loaded: ' + chosen + '\n// (Could not load content)';
+            document.getElementById("editor-container").textContent = '// Season: ' + currentSeason + '\n// Loaded: ' + chosen + '\n// (Could not load content)';
           });
       })
       .catch(() => {
